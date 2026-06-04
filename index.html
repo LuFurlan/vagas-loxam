@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vagas Loxam</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #fff;
+      color: #333;
+    }
+
+    #loading {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+      font-size: 16px;
+    }
+
+    #erro {
+      text-align: center;
+      padding: 40px;
+      color: #cc0000;
+      font-size: 15px;
+      display: none;
+    }
+
+    /* Esconde header, footer e menus do site original */
+    header, footer, nav, .navbar, .menu,
+    .header, .footer, .cookie, .banner {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loading">⏳ A carregar as vagas...</div>
+  <div id="erro">❌ Não foi possível carregar as vagas. Tente novamente mais tarde.</div>
+  <div id="vagas"></div>
+
+  <script>
+    const PROXY = "https://api.allorigins.win/raw?url=";
+    const URL_VAGAS = "https://www.loxamtalent.com/postuler/";
+
+    fetch(PROXY + encodeURIComponent(URL_VAGAS))
+      .then(function(resposta) {
+        if (!resposta.ok) throw new Error("Erro na resposta");
+        return resposta.text();
+      })
+      .then(function(html) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+
+        // Tenta encontrar o bloco de vagas
+        const vagas = doc.querySelector(".off-list");
+
+        document.getElementById("loading").style.display = "none";
+
+        if (vagas) {
+          // Copia também os estilos do site original
+          const estilos = doc.querySelectorAll("link[rel='stylesheet']");
+          estilos.forEach(function(link) {
+            const novoLink = document.createElement("link");
+            novoLink.rel = "stylesheet";
+            novoLink.href = link.href;
+            document.head.appendChild(novoLink);
+          });
+
+          document.getElementById("vagas").innerHTML = vagas.outerHTML;
+        } else {
+          document.getElementById("erro").style.display = "block";
+          document.getElementById("erro").innerText = 
+            "⚠️ Nenhuma vaga encontrada. O site pode ter mudado a estrutura.";
+        }
+      })
+      .catch(function(err) {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("erro").style.display = "block";
+        console.error("Erro:", err);
+      });
+  </script>
+
+</body>
+</html>
